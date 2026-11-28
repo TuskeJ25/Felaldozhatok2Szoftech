@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "PszichoProjekt (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "PszichoProjekt (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
