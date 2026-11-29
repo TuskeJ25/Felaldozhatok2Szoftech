@@ -4,7 +4,10 @@ using System.Text;
 
 namespace PszichoProjekt.Domain.Enums
 {
-    internal class UserRole
+    public enum UserRole
     {
+        Client,
+        Psychologist,
+        Administrator
     }
 }
