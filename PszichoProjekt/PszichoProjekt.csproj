@@ -55,8 +55,6 @@
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="*" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Application\Abstractions\" />
-    <Folder Include="Application\Models\" />
     <Folder Include="Application\Services\" />
     <Folder Include="Infrastructure\" />
   </ItemGroup>
