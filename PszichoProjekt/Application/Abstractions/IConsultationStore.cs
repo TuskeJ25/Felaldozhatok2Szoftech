@@ -5,7 +5,7 @@ using PszichoProjekt.Domain.Entities;
 
 namespace PszichoProjekt.Application.Abstractions
 {
-    internal interface IConsultationStore
+    public interface IConsultationStore
     {
         IReadOnlyList<Specialty> Specialties { get; }
         IReadOnlyList<Psychologist> Psychologists { get; }
