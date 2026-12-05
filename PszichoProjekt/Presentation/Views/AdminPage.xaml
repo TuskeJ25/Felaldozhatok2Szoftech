@@ -1,0 +1,104 @@
+<Page
+    x:Class="PszichoProjekt.Presentation.Views.AdminPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <ScrollViewer Padding="24">
+        <StackPanel Spacing="24">
+            <Grid>
+                <TextBlock Text="Adminisztrátor felület" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center" />
+                <Button Content="Kijelentkezés / Szerepkör váltás" Click="LogoutButton_Click" HorizontalAlignment="Right" />
+            </Grid>
+
+            <TextBlock Text="{x:Bind ViewModel.FeedbackMessage, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" />
+
+            <!-- Szakterületek kezelése -->
+            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Szakterületek kezelése" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBox Header="Azonosító" Text="{x:Bind ViewModel.NewSpecId, Mode=TwoWay}" Width="140" />
+                        <TextBox Header="Név" Text="{x:Bind ViewModel.NewSpecName, Mode=TwoWay}" Width="220" />
+                        <TextBox Header="Leírás" Text="{x:Bind ViewModel.NewSpecDescription, Mode=TwoWay}" Width="280" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button Content="Új szakterület felvétele" Click="AddSpecialtyButton_Click" Style="{StaticResource AccentButtonStyle}" />
+                        <Button Content="Kiválasztott módosítása" Click="UpdateSpecialtyButton_Click" />
+                        <Button Content="Kiválasztott inaktiválása" Click="DeactivateSpecialtyButton_Click" />
+                    </StackPanel>
+                    <ListView ItemsSource="{x:Bind ViewModel.Specialties}" SelectedItem="{x:Bind ViewModel.SelectedSpecialty, Mode=TwoWay}" Height="140">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock TextWrapping="Wrap">
+                                    <Run Text="{Binding Id}" FontWeight="SemiBold" /> –
+                                    <Run Text="{Binding Name}" /> |
+                                    Aktív: <Run Text="{Binding IsActive}" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+            </Border>
+
+            <!-- Pszichológusok kezelése -->
+            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Pszichológusok kezelése" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBox Header="Azonosító" Text="{x:Bind ViewModel.NewPsyId, Mode=TwoWay}" Width="130" />
+                        <TextBox Header="Név" Text="{x:Bind ViewModel.NewPsyName, Mode=TwoWay}" Width="180" />
+                        <TextBox Header="Email" Text="{x:Bind ViewModel.NewPsyEmail, Mode=TwoWay}" Width="200" />
+                        <TextBox Header="Telefon (opcionális)" Text="{x:Bind ViewModel.NewPsyPhone, Mode=TwoWay}" Width="160" />
+                        <ComboBox Header="Szakterület" Width="210" ItemsSource="{x:Bind ViewModel.Specialties}" SelectedItem="{x:Bind ViewModel.NewPsySpecialty, Mode=TwoWay}" DisplayMemberPath="Name" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button Content="Új pszichológus felvétele" Click="AddPsychologistButton_Click" Style="{StaticResource AccentButtonStyle}" />
+                        <Button Content="Kiválasztott módosítása" Click="UpdatePsychologistButton_Click" />
+                        <Button Content="Kiválasztott inaktiválása" Click="DeactivatePsychologistButton_Click" />
+                    </StackPanel>
+                    <ListView ItemsSource="{x:Bind ViewModel.Psychologists}" SelectedItem="{x:Bind ViewModel.SelectedPsychologist, Mode=TwoWay}" Height="140">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock TextWrapping="Wrap">
+                                    <Run Text="{Binding Id}" FontWeight="SemiBold" /> –
+                                    <Run Text="{Binding Name}" /> (<Run Text="{Binding Email}" />) |
+                                    Aktív: <Run Text="{Binding IsActive}" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+            </Border>
+
+            <!-- Statisztikák -->
+            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Időszakos statisztikák" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+                        <CalendarDatePicker Header="Kezdő dátum" Date="{x:Bind ViewModel.ReportFromDate, Mode=TwoWay}" />
+                        <CalendarDatePicker Header="Záró dátum" Date="{x:Bind ViewModel.ReportToDate, Mode=TwoWay}" />
+                        <Button Content="Kimutatás lekérése" Click="GenerateReportButton_Click" Style="{StaticResource AccentButtonStyle}" />
+                    </StackPanel>
+
+                    <TextBlock Text="Kihasználtság pszichológusonként:" FontWeight="SemiBold" />
+                    <ListView ItemsSource="{x:Bind ViewModel.UtilizationLines}" Height="120" />
+
+                    <TextBlock Text="Legkeresettebb szakterületek (lemondott foglalásokkal együtt):" FontWeight="SemiBold" />
+                    <ListView ItemsSource="{x:Bind ViewModel.TopSpecialties}" Height="130">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="{Binding SpecializationName}" FontWeight="SemiBold" />:
+                                    <Run Text="{Binding BookingCount}" /> foglalás
+                                </TextBlock>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

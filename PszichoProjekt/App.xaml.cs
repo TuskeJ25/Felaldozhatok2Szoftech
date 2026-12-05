@@ -1,45 +1,101 @@
-﻿using Microsoft.UI.Xaml;
+﻿using System;
+using System.IO;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Data;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Navigation;
-using Microsoft.UI.Xaml.Shapes;
-using Windows.ApplicationModel;
-using Windows.ApplicationModel.Activation;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
+using PszichoProjekt.Application.Abstractions;
+using PszichoProjekt.Application.Services;
+using PszichoProjekt.Infrastructure.Json;
+using PszichoProjekt.Infrastructure.Persistence;
+using PszichoProjekt.Infrastructure.Time;
+using PszichoProjekt.Presentation.ViewModels;
+using PszichoProjekt.Presentation.Views;
 
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
+namespace PszichoProjekt;
 
-namespace PszichoProjekt
+/// <summary>
+/// Provides application-specific behavior to supplement the default Application class.
+/// </summary>
+public partial class App : Microsoft.UI.Xaml.Application
 {
+    private Window? _window;
+
     /// <summary>
-    /// Provides application-specific behavior to supplement the default Application class.
+    /// Initializes the singleton application object. This is the first line of authored code
+    /// executed, and as such is the logical equivalent of main() or WinMain().
     /// </summary>
-    public partial class App : Application
+    public App()
     {
-        private Window? _window;
+        InitializeComponent();
+        Current = this;
 
-        /// <summary>
-        /// Initializes the singleton application object.  This is the first line of authored code
-        /// executed, and as such is the logical equivalent of main() or WinMain().
-        /// </summary>
-        public App()
+        IClock clock = new SystemClock();
+        IConsultationDataLoader dataLoader = new JsonConsultationDataLoader();
+        var store = new InMemoryConsultationStore();
+
+        Store = store;
+        Clock = clock;
+        AdminService = new AdminService(Store);
+        PsychologistService = new PsychologistService(Store, Clock);
+        ClientService = new ClientService(Store, Clock);
+        StatisticsService = new StatisticsService(Store);
+
+        try
         {
-            InitializeComponent();
+            var dataPath = Path.Combine(AppContext.BaseDirectory, "Assets", "consultation-data.json");
+            var loadedData = dataLoader.LoadFromFile(dataPath);
+            store.Initialize(loadedData);
+        }
+        catch (DataValidationException ex)
+        {
+            StartupErrorMessage = $"Adatbetöltési hiba induláskor: {ex.Message}";
+        }
+    }
+
+    public static new App Current { get; private set; } = null!;
+
+    public IConsultationStore Store { get; }
+    public IClock Clock { get; }
+    public IAdminService AdminService { get; }
+    public IPsychologistService PsychologistService { get; }
+    public IClientService ClientService { get; }
+    public IStatisticsService StatisticsService { get; }
+
+    public ActiveSession? CurrentSession { get; set; }
+    public string? StartupErrorMessage { get; }
+
+    /// <summary>
+    /// Invoked when the application is launched.
+    /// </summary>
+    /// <param name="args">Details about the launch request and process.</param>
+    protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
+    {
+        _window = new MainWindow();
+
+        if (_window.Content is not Frame rootFrame)
+        {
+            rootFrame = new Frame();
+            _window.Content = rootFrame;
         }
 
-        /// <summary>
-        /// Invoked when the application is launched.
-        /// </summary>
-        /// <param name="args">Details about the launch request and process.</param>
-        protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
+        if (!string.IsNullOrWhiteSpace(StartupErrorMessage))
         {
-            _window = new MainWindow();
-            _window.Activate();
+            rootFrame.Content = new Page
+            {
+                Content = new TextBlock
+                {
+                    Text = StartupErrorMessage,
+                    Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.IndianRed),
+                    FontSize = 18,
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(32)
+                }
+            };
         }
+        else if (rootFrame.Content is null)
+        {
+            rootFrame.Navigate(typeof(SessionSelectionPage));
+        }
+
+        _window.Activate();
     }
 }

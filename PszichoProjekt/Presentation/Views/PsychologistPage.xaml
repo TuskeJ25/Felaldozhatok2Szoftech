@@ -1,0 +1,80 @@
+<Page
+    x:Class="PszichoProjekt.Presentation.Views.PsychologistPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <ScrollViewer Padding="24">
+        <StackPanel Spacing="24">
+            <Grid>
+                <TextBlock Text="Pszichológus felület" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center" />
+                <Button Content="Kijelentkezés / Szerepkör váltás" Click="LogoutButton_Click" HorizontalAlignment="Right" />
+            </Grid>
+
+            <TextBlock Text="{x:Bind ViewModel.FeedbackMessage, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" />
+
+            <!-- Új idősáv létrehozása -->
+            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Új idősáv létrehozása" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+                        <ComboBox Header="Szakterület" Width="220" ItemsSource="{x:Bind ViewModel.AssignedSpecialties}" SelectedItem="{x:Bind ViewModel.SelectedSpecialty, Mode=TwoWay}" DisplayMemberPath="Name" />
+                        <CalendarDatePicker Header="Dátum" Date="{x:Bind ViewModel.SlotDate, Mode=TwoWay}" />
+                        <TimePicker Header="Kezdés" Time="{x:Bind ViewModel.SlotTime, Mode=TwoWay}" />
+                        <NumberBox Header="Időtartam (perc)" Value="{x:Bind ViewModel.DurationMinutes, Mode=TwoWay}" Minimum="1" Width="140" />
+                        <ComboBox Header="Típus" Width="150" ItemsSource="{x:Bind ViewModel.ConsultationTypes}" SelectedItem="{x:Bind ViewModel.ConsultationType, Mode=TwoWay}" />
+                       <NumberBox Header="Ár (Ft)" Value="{x:Bind ViewModel.GetPriceAsDouble(ViewModel.Price), Mode=OneWay}" ValueChanged="PriceNumberBox_ValueChanged" Minimum="0" Width="140"/>
+                    </StackPanel>
+                    <Button Content="Idősáv létrehozása" Click="CreateSlotButton_Click" Style="{StaticResource AccentButtonStyle}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Saját idősávok -->
+            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Idősávjaim" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <ListView ItemsSource="{x:Bind ViewModel.TimeSlots}" SelectedItem="{x:Bind ViewModel.SelectedTimeSlot, Mode=TwoWay}" Height="160">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock TextWrapping="Wrap">
+                                    <Run Text="{Binding Id}" FontWeight="SemiBold" /> |
+                                    <Run Text="{Binding StartTime}" /> |
+                                    <Run Text="{Binding DurationMinutes}" /> perc |
+                                    Aktív: <Run Text="{Binding IsActive}" /> |
+                                    Ár: <Run Text="{Binding Price}" /> Ft
+                                </TextBlock>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <Button Content="Kiválasztott idősáv inaktiválása" Click="DeactivateSlotButton_Click" />
+                </StackPanel>
+            </Border>
+
+            <!-- Aktív foglalások és lezárás -->
+            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Aktív foglalások és konzultáció lezárása" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <ListView ItemsSource="{x:Bind ViewModel.ActiveBookings}" SelectedItem="{x:Bind ViewModel.SelectedBooking, Mode=TwoWay}" Height="150">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock TextWrapping="Wrap">
+                                    <Run Text="{Binding Id}" FontWeight="SemiBold" /> |
+                                    Idősáv: <Run Text="{Binding SlotId}" /> |
+                                    Kliens: <Run Text="{Binding ClientId}" /> |
+                                    Státusz: <Run Text="{Binding Status}" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+                        <ComboBox Header="Záró státusz" Width="180" ItemsSource="{x:Bind ViewModel.CloseStatuses}" SelectedItem="{x:Bind ViewModel.CloseStatus, Mode=TwoWay}" />
+                        <Button Content="Foglalás lezárása" Click="CloseBookingButton_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
