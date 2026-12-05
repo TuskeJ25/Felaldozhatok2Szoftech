@@ -1,21 +1,24 @@
 using Microsoft.UI.Xaml.Controls;
+using PszichoProjekt.Presentation.Views;
 
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
+namespace PszichoProjekt.Presentation.Views;
 
-namespace PszichoProjekt
+/// <summary>
+/// Fő konténeroldal, amely a szerepkör- és felhasználóválasztó nézetet indítja.
+/// </summary>
+public sealed partial class MainPage : Page
 {
-    /// <summary>
-    /// The main content page displayed inside the application window.
-    /// Add your UI logic, event handlers, and data binding here.
-    /// </summary>
-    public sealed partial class MainPage : Page
+    public MainPage()
     {
-        public MainPage()
-        {
-            InitializeComponent();
+        InitializeComponent();
+        NavigateToSessionSelection();
+    }
 
-            // TODO: Add your initialization logic here.
+    private void NavigateToSessionSelection()
+    {
+        if (Content is Frame frame)
+        {
+            frame.Navigate(typeof(SessionSelectionPage));
         }
     }
 }

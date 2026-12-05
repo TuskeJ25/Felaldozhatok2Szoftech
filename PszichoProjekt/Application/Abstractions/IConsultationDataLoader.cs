@@ -7,7 +7,7 @@ using PszichoProjekt.Domain.Entities;
 namespace PszichoProjekt.Application.Abstractions
 {
     public sealed record LoadedConsultationData(
-        IReadOnlyList<Specialty> Specialities,
+        IReadOnlyList<Specialty> Specialties,
         IReadOnlyList<Psychologist> Psychologists,
         IReadOnlyList<Client> Clients,
         IReadOnlyList<TimeSlot> TimeSlots,
