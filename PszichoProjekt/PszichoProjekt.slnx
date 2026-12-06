@@ -4,6 +4,7 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="../PszichoProjektTeszt/PszichoProjektTeszt.csproj" Id="530713ad-ed84-4787-8651-34091dd221ee" />
   <Project Path="PszichoProjekt.csproj">
     <Platform Solution="*|ARM64" Project="ARM64" />
     <Platform Solution="*|x64" Project="x64" />
